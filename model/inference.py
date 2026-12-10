@@ -18,20 +18,20 @@ def muat_model():
     return tokenizer, model
 
 
-def ringkas(teks, tokenizer, model):
+def ringkas(teks, tokenizer, model, *, max_new_tokens=MAX_NEW_TOKENS):
     input_model = tokenizer(teks, return_tensors="pt", truncation=True, max_length=MAX_INPUT_TOKENS)
-    hasil = generate_ringkasan(input_model, tokenizer, model)
+    hasil = generate_ringkasan(input_model, tokenizer, model, max_new_tokens=max_new_tokens)
     return tokenizer.decode(hasil, skip_special_tokens=True)
 
 
-def generate_ringkasan(input_model, tokenizer, model):
+def generate_ringkasan(input_model, tokenizer, model, *, max_new_tokens=MAX_NEW_TOKENS):
     with torch.inference_mode():
         hasil = model.generate(
             **input_model,
             decoder_start_token_id=tokenizer.cls_token_id,
             eos_token_id=tokenizer.sep_token_id,
             pad_token_id=tokenizer.pad_token_id,
-            max_new_tokens=MAX_NEW_TOKENS,
+            max_new_tokens=max_new_tokens,
             num_beams=2,
             do_sample=False,
         )

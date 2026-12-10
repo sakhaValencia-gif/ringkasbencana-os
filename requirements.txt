@@ -1,0 +1,11 @@
+torch
+transformers
+huggingface-hub
+rouge-score
+pandas
+mlflow
+dvc
+fastapi
+uvicorn
+httpx
+pydantic>=2

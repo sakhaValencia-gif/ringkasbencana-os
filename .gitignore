@@ -5,3 +5,4 @@ __pycache__/
 mlruns/
 mlflow.db*
 mlartifacts/
+/dataset_ringkasbencana.zip
