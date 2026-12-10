@@ -1,0 +1,7 @@
+id,jenis_bencana,url,catatan,catatan_kejadian
+gempa_01,gempa,https://www.antaranews.com/berita/3291567/hasil-verifikasi-rumah-rusak-gempa-cianjur-capai-53408,Potongan artikel asli,
+gempa_02,gempa,https://kakinews.id/gempa-m51-guncang-pacitan-daryono-jelaskan-aktivitas-tektonik-zona-subduksi-selatan-jawa/,Teks yang sudah disediakan pengguna dan dicocokkan dengan sumber,
+gempa_03,gempa,https://kupastuntas.co/2026/12/10/136-gempa-bumi-landa-lampung-sepanjang-november-2026-dua-terbesar-di-tanggamus,Parafrase berbasis sumber; dua parameter berbeda dipertahankan sesuai laporan,
+gempa_04,gempa,https://databoks.katadata.co.id/lingkungan/statistik/5631b436d780910/gempa-berkekuatan-sedang-guncang-filipina-dengan-magnitudo-5-3,Parafrase berbasis sumber USGS,Kemungkinan kejadian sama dengan gempa_05
+gempa_05,gempa,https://nasional.tvrinews.com/berita/tn1rbvn-tidak-berpotensi-tsunami-gempa-m53-guncang-laut-sulawesi-utara,Parafrase berbasis sumber BMKG,Kemungkinan kejadian sama dengan gempa_04
+gempa_06,gempa,https://nukilan.id/gempa-magnitudo-46-guncang-jantho-aceh-besar/,Parafrase berbasis sumber BMKG,

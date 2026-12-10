@@ -11,17 +11,15 @@ source ~/ringkasbencana-venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Dataset dikelola oleh DVC, sehingga Git hanya menyimpan file `.dvc`.
-Jika remote DVC belum tersedia, minta arsip `dataset_ringkasbencana.zip`
-kepada anggota kelompok dan ekstrak di root repository:
+Dataset evaluasi disertakan langsung di repository untuk kolaborasi.
+Setelah clone atau pull, direktori `data/uji_awal/` (30 berita) dan
+`data/indosum_200/` (200 sampel) sudah tersedia, termasuk ringkasan acuan.
 
 ```bash
-unzip /path/to/dataset_ringkasbencana.zip
-dvc status
 python -m experiments.evaluate --output experiments/hasil_rouge_lokal.csv
 ```
 
-Arsip berisi `data/uji_awal/` (30 berita beserta acuan) dan
-`data/indosum_200/` (200 sampel beserta acuan). Dataset tidak perlu
-dipaksa masuk Git.
+File `.dvc` dipertahankan sebagai catatan snapshot eksperimen sebelumnya.
+Untuk pengembangan berikutnya, gunakan Git untuk memperbarui dataset ini;
+jangan menjalankan `dvc add` terhadap dataset yang sudah dilacak Git.
 
