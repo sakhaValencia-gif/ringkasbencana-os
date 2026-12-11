@@ -1,0 +1,14 @@
+# Uji beban backend (Malcolm), 11 Desember 2026
+Perintah: experiments/uji_beban.py --klien 4 --durasi 240 (di dalam cluster kind, namespace ringkasbencana)
+
+Hasil terukur:
+- request: 55, semua HTTP 200
+- latensi sukses: rata-rata 18.2 s, p95 19.7 s, maks 19.8 s
+- waktu inferensi di server: rata-rata 4688 ms
+- HPA model-service: naik ke 2 replika selama uji, lalu turun
+- log pod model-service lama: 59 baris "POST /summarize" = 55 uji ini + 4 uji cepat sebelumnya
+
+Interpretasi (dugaan, belum diuji dengan perubahan kode):
+- Latensi 18.2 s jauh di atas waktu inferensi 4.7 s, sisanya waktu antre.
+- Pod lama menerima semua request; replika kedua dari HPA tidak membantu.
+- Dugaan penyebab: klien httpx di backend memakai koneksi persisten, sehingga koneksi tetap ke pod lama.
