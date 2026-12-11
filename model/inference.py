@@ -39,6 +39,19 @@ def generate_ringkasan(input_model, tokenizer, model, *, max_new_tokens=MAX_NEW_
     return hasil[0]
 
 
+import torch
+from transformers import BatchEncoding
+
+
+def siapkan_input(token_ids, tokenizer):
+    # prepare_for_model dihapus di transformers 5; untuk BERT cukup [CLS] ids [SEP]
+    ids = [tokenizer.cls_token_id] + list(token_ids) + [tokenizer.sep_token_id]
+    return BatchEncoding({
+        "input_ids": torch.tensor([ids]),
+        "attention_mask": torch.ones(1, len(ids), dtype=torch.long),
+    })
+
+
 def ringkas_chunking(teks, tokenizer, model):
     kapasitas = MAX_INPUT_TOKENS - tokenizer.num_special_tokens_to_add()
     token_ids = tokenizer.convert_tokens_to_ids(tokenizer.tokenize(teks))
@@ -51,18 +64,12 @@ def ringkas_chunking(teks, tokenizer, model):
         gabungan = []
         for awal in range(0, len(token_ids), kapasitas):
             potongan = token_ids[awal:awal + kapasitas]
-            input_model = tokenizer.prepare_for_model(
-                potongan, add_special_tokens=True, return_tensors="pt",
-                prepend_batch_axis=True, return_attention_mask=True,
-            )
+            input_model = siapkan_input(potongan, tokenizer)
             hasil = generate_ringkasan(input_model, tokenizer, model).tolist()
             gabungan.extend(token for token in hasil if token not in token_khusus)
         token_ids = gabungan
 
-    input_model = tokenizer.prepare_for_model(
-        token_ids, add_special_tokens=True, return_tensors="pt",
-        prepend_batch_axis=True, return_attention_mask=True,
-    )
+    input_model = siapkan_input(token_ids, tokenizer)
     return tokenizer.decode(generate_ringkasan(input_model, tokenizer, model),
                             skip_special_tokens=True)
 
