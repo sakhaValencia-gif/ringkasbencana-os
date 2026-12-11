@@ -31,8 +31,8 @@ def ringkas(teks: str, mode: str):
         st.info("Berita lebih panjang dari batas model, jadi hanya bagian awalnya yang diringkas.")
 
 
-st.set_page_config(page_title="RingkasBencana", page_icon="🌊")
-st.title("RingkasBencana")
+st.set_page_config(page_title="Ringkas Berita", page_icon="🌊")
+st.title("Ringkas Berita")
 st.caption("Ringkasan otomatis berita bencana berbahasa Indonesia, model berjalan di sistem sendiri.")
 
 mode = st.radio("Panjang ringkasan", ["sedang", "pendek"], horizontal=True)
