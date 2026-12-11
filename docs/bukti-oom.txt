@@ -1,0 +1,33 @@
+]633;E;echo "# Bukti OOMKilled model-service ($(date '+%Y-%m-%d %H:%M')), limit memori diturunkan ke 200Mi (requests 128Mi) lewat kubectl set resources";0535f8a0-5ba3-4ef7-b03c-a7f046f29eb8]633;C# Bukti OOMKilled model-service (2026-12-11 23:14), limit memori diturunkan ke 200Mi (requests 128Mi) lewat kubectl set resources
+NAME                             READY   STATUS             RESTARTS      AGE
+backend-5c4f6fbccb-7llxm         1/1     Running            0             128m
+frontend-74d8f49579-gf2t9        1/1     Running            0             128m
+model-service-84dbffcccf-d4x24   0/1     CrashLoopBackOff   4 (52s ago)   2m46s
+model-service-96c847ccc-cwkfx    1/1     Running            0             5m59s
+Name:             model-service-84dbffcccf-d4x24
+      Reason:       Completed
+      Exit Code:    0
+    Restart Count:  0
+      memory:  200Mi
+      memory:     128Mi
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+    Restart Count:  4
+      memory:  200Mi
+      memory:   128Mi
+Name:             model-service-96c847ccc-cwkfx
+      Reason:       Completed
+      Exit Code:    0
+    Restart Count:  0
+      memory:  400Mi
+      memory:     256Mi
+    Restart Count:  0
+      memory:  400Mi
+      memory:   256Mi
+60m         Normal    Killing                        pod/model-service-687dc576b-r2c48       Stopping container model-service
+24m         Normal    Killing                        pod/model-service-7f975df84f-ds694      Stopping container model-service
+13m         Normal    Killing                        pod/model-service-7f975df84f-2vk7z      Stopping container model-service
+5m39s       Normal    Killing                        pod/model-service-7f975df84f-xd2tt      Stopping container model-service
+45s         Warning   BackOff                        pod/model-service-84dbffcccf-d4x24      Back-off restarting failed container model-service in pod model-service-84dbffcccf-d4x24_ringkasbencana(8ede007c-f5f7-43b4-bd65-bcfef02efeca)
