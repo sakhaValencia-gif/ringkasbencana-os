@@ -5,6 +5,7 @@ from time import perf_counter
 from fastapi import FastAPI
 
 from app.schemas import SummarizeRequest, SummarizeResponse
+from app.metrics import install_metrics
 from model.inference import MAX_INPUT_TOKENS, muat_model, ringkas
 
 
@@ -16,6 +17,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="RingkasBencana Model Service", lifespan=lifespan)
+install_metrics(app, "model-service")
 
 
 @app.get("/health/live")

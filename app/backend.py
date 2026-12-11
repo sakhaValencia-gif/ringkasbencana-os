@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import ValidationError
 
 from app.schemas import SummarizeRequest, SummarizeResponse
+from app.metrics import install_metrics
 
 
 @asynccontextmanager
@@ -17,6 +18,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="RingkasBencana Backend API", lifespan=lifespan)
+install_metrics(app, "backend")
 
 
 @app.get("/health/live")
