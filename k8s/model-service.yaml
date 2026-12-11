@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-service
+  labels:
+    app: model-service
+spec:
+  # replicas diatur oleh HPA (hpa.yaml)
+  selector:
+    matchLabels:
+      app: model-service
+  template:
+    metadata:
+      labels:
+        app: model-service
+    spec:
+      initContainers:
+        # Volume baru dimiliki root; image berjalan sebagai appuser, jadi izinnya disesuaikan dulu.
+        - name: izin-cache
+          image: ringkasbencana-model-service:latest
+          imagePullPolicy: IfNotPresent
+          command: ["chown", "-R", "appuser:appuser", "/models"]
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+      containers:
+        - name: model-service
+          image: ringkasbencana-model-service:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "uvicorn", "app.model_service:app", "--host", "0.0.0.0", "--port", "8001"]
+          # env:
+          #   - {name: OMP_NUM_THREADS, value: "2"}   # percobaan: samakan thread dengan kuota CPU
+          ports:
+            - name: http
+              containerPort: 8001
+          resources:
+            requests:
+              cpu: 500m
+              memory: 768Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          # Start pertama mengunduh model, jadi diberi waktu sampai 10 menit.
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 3
+          # Toleran: saat inferensi CPU bisa tertahan (throttling), jangan sampai pod dimatikan.
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+      volumes:
+        - name: model-cache
+          persistentVolumeClaim:
+            claimName: model-cache
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-service
+spec:
+  selector:
+    app: model-service
+  ports:
+    - name: http
+      port: 8001
+      targetPort: http
