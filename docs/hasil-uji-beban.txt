@@ -1,4 +1,4 @@
-# Uji beban backend (Malcolm), 11 Desember 2026
+# Uji beban backend, 11 Desember 2026
 Perintah: experiments/uji_beban.py --klien 4 --durasi 240 (di dalam cluster kind, namespace ringkasbencana)
 
 Hasil terukur:
