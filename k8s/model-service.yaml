@@ -30,6 +30,9 @@ spec:
           image: ringkasbencana-model-service:latest
           imagePullPolicy: IfNotPresent
           command: ["python", "-m", "uvicorn", "app.model_service:app", "--host", "0.0.0.0", "--port", "8001"]
+          envFrom:
+            - configMapRef:
+                name: model-service-config
           # env:
           #   - {name: OMP_NUM_THREADS, value: "2"}   # percobaan: samakan thread dengan kuota CPU
           ports:
@@ -48,7 +51,7 @@ spec:
               path: /health/ready
               port: http
             periodSeconds: 10
-            failureThreshold: 60
+            failureThreshold: 180
           readinessProbe:
             httpGet:
               path: /health/ready
