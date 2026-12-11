@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sintaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cek sintaks semua file Python
+        run: python -m compileall -q app model experiments mlops monitoring
+      - name: Cek skrip uji beban (assert persentil)
+        run: python -c "import experiments.uji_beban"
+
+  build-docker:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {dockerfile: Dockerfile.api, tag: uji-api}
+          - {dockerfile: Dockerfile.frontend, tag: uji-frontend}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image ${{ matrix.tag }} (tanpa push)
+        run: docker build -f docker/${{ matrix.dockerfile }} -t ${{ matrix.tag }} .
