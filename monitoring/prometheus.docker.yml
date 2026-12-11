@@ -1,0 +1,11 @@
+# Dipakai oleh docker/docker-compose.monitoring.yml (target = nama service Compose).
+# prometheus.yml asli (host.docker.internal) tetap untuk cara jalan lama.
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: backend
+    static_configs:
+      - targets: ['backend:8000']
+  - job_name: model-service
+    static_configs:
+      - targets: ['model-service:8001']
