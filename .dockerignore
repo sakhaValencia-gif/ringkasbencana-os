@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+*.pyc
+*.bak
+data
+experiments
+mlruns
+docs
+k8s
+monitoring

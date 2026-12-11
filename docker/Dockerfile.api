@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/models
+
+WORKDIR /srv
+
+# torch versi CPU saja: jauh lebih kecil daripada versi default (GPU)
+RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+COPY docker/requirements-app.txt .
+RUN pip install -r requirements-app.txt
+
+COPY app ./app
+COPY model ./model
+
+RUN useradd --create-home appuser && mkdir -p /models && chown appuser /models
+USER appuser
+
+# perintah start ditentukan di docker-compose.yml (backend: 8000, model-service: 8001)
