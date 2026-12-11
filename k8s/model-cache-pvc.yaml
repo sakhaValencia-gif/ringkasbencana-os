@@ -1,0 +1,12 @@
+# Cache model Hugging Face (~1 GB) dipakai bersama semua replika model-service,
+# supaya tiap pod tidak mengunduh ulang.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: model-cache
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

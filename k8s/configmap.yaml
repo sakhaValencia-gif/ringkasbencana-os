@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ringkasbencana-config
+data:
+  MODEL_SERVICE_URL: http://model-service:8001
+  BACKEND_URL: http://backend:8000
