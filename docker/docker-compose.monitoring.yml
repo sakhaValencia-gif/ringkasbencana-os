@@ -1,0 +1,31 @@
+# Tambahan monitoring. Jalankan bersama compose utama:
+#   docker compose -f docker/docker-compose.yml -f docker/docker-compose.monitoring.yml up --build
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ../monitoring/prometheus.docker.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - '127.0.0.1:9090:9090'
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ../monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      - prometheus
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+
+volumes:
+  prometheus_data:
+  grafana_data:
