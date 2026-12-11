@@ -1,0 +1,60 @@
+# Jalankan dari root repo:  docker compose -f docker/docker-compose.yml up --build
+name: ringkasbencana
+
+services:
+  model-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    command: ["python", "-m", "uvicorn", "app.model_service:app", "--host", "0.0.0.0", "--port", "8001"]
+    volumes:
+      - hf_cache:/models        # cache model, supaya tidak diunduh ulang
+    mem_limit: 3g               # batas RAM: bahan percobaan OOM (Hari 10-11)
+    cpus: 2.0                   # batas CPU
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/health/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 300s        # pertama kali jalan: unduh dan muat model
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    command: ["python", "-m", "uvicorn", "app.backend:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      MODEL_SERVICE_URL: http://model-service:8001
+    depends_on:
+      model-service:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8501:8501"
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+
+volumes:
+  hf_cache:
