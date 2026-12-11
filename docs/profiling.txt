@@ -1,0 +1,24 @@
+# Profiling model-service di Kubernetes (kind), 11 Desember 2026
+Lingkungan: kind, limit CPU 2 core (cpu.max 200000 100000), limit memori 2Gi, laptop 8 CPU.
+Beban: experiments/uji_beban.py --klien 4 --durasi 90 (satu kali uji per kondisi).
+
+## A. Tanpa pembatasan thread (PyTorch memakai 4 thread, pod melihat 8 CPU)
+- waktu CPU terpakai: 184.0 s dalam 1107 periode (110.7 s) -> rata-rata 1.66 core
+- periode tertahan: 186 dari 1107 (16.8%)
+- throttled_usec: +19.3 s (dijumlahkan lintas CPU)
+- waktu mode kernel (system): 36.5 s dari 184.0 s CPU (20%)
+- memory.peak pod sejak start: 434 MiB
+- pembanding latensi dari uji 240 s: 55 request, rata-rata 18.2 s, p95 19.7 s, maks 19.8 s, inferensi rata-rata 4688 ms
+
+## B. OMP_NUM_THREADS=2 (torch threads: 2)
+- waktu CPU terpakai: 205.1 s dalam 1067 periode (106.7 s) -> rata-rata 1.92 core
+- periode tertahan: 146 dari 1067 (13.7%)
+- throttled_usec: +0.31 s
+- waktu mode kernel (system): 1.8 s dari 205.1 s CPU (0.9%)
+- memory.peak pod sejak start: 454 MiB
+- 24 request, semua HTTP 200: latensi rata-rata 16.5 s, p95 20.2 s, maks 24.4 s, inferensi rata-rata 4375 ms
+
+## Pembacaan
+Terukur: membatasi thread menghapus hampir seluruh waktu kernel dan waktu tertahan, tetapi inferensi hanya turun sekitar 7% dan p95 tidak membaik.
+Dugaan: inferensi terikat kuota CPU (sekitar 8.5 core-detik per request pada batas 2 core), sehingga batas bawah per request sekitar 4.3 s. Belum diuji dengan limit CPU lebih besar.
+Keterbatasan: durasi uji berbeda (90 s vs 240 s untuk pembanding), sampel kecil, satu kali uji per kondisi.
