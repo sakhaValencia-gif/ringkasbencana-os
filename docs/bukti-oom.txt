@@ -1,4 +1,4 @@
-]633;E;echo "# Bukti OOMKilled model-service ($(date '+%Y-%m-%d %H:%M')), limit memori diturunkan ke 200Mi (requests 128Mi) lewat kubectl set resources";0535f8a0-5ba3-4ef7-b03c-a7f046f29eb8]633;C# Bukti OOMKilled model-service (2026-12-11 23:14), limit memori diturunkan ke 200Mi (requests 128Mi) lewat kubectl set resources
+# Bukti OOMKilled model-service (2026-12-11 23:14), limit memori diturunkan ke 200Mi (requests 128Mi) lewat kubectl set resources
 NAME                             READY   STATUS             RESTARTS      AGE
 backend-5c4f6fbccb-7llxm         1/1     Running            0             128m
 frontend-74d8f49579-gf2t9        1/1     Running            0             128m
